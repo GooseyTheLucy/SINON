@@ -30,7 +30,7 @@ SINON is a software jailbreak installer for Hyundai Motor Group's Linux-based St
 
 SINON should be compatible with any unpatched `S5W_L` vehicle using the UNECE updater path. You can check which updater path your vehicles uses at [Gen5W Quick Check](https://gen5w-check.jailbreak.guide/).
 
-Hyundai may patch the installation method in future firmware version. It has currently been confirmed working on software version up to and including `260319`.
+Hyundai may patch the installation method in future firmware versions. It has currently been confirmed working on software version up to and including `260319`.
 
 SINON has not been tested on every compatible vehicle. It was developed and tested on a Hyundai IONIQ 6.
 
