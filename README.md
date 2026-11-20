@@ -2,7 +2,7 @@
 
 **Software Installer Not Officially Notarised**
 
-*A gift, accepted*
+*A gift, accepted.*
 
 [Wiki](https://gitlab.com/lu.cy/sinon/-/wikis/home)
  | [Contributing](CONTRIBUTING.md)
