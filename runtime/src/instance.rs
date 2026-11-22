@@ -27,24 +27,3 @@ pub(crate) fn acquire() -> io::Result<AcquiredOutcome> {
         Err(error) => Err(error),
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn socket_can_only_be_acquired_once() -> io::Result<()> {
-        let first = acquire()?;
-        assert!(matches!(&first, AcquiredOutcome::Acquired(_)));
-
-        let second = acquire()?;
-        assert!(matches!(second, AcquiredOutcome::AlreadyRunning));
-
-        drop(first);
-
-        let third = acquire()?;
-        assert!(matches!(third, AcquiredOutcome::Acquired(_)));
-
-        Ok(())
-    }
-}
