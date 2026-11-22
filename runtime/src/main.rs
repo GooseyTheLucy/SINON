@@ -2,6 +2,7 @@
 // Copyright © 2026 SINON contributors
 
 mod instance;
+mod media_detection;
 
 use std::io;
 
