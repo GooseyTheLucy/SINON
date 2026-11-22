@@ -72,74 +72,111 @@ fn discover_script(mount_point: &Path, recovery_allowed: bool) -> Option<ScriptR
     ScriptRequest::from_mount(mount_point, ScriptKind::Payload)
 }
 
-enum InfologState {
-    Running,
-    Succeeded,
-    Failed(i32),
-    Terminated(i32),
-    Unknown,
-    Replaced,
+struct InfologState(Cow<'static, str>);
+
+impl InfologState {
+    const RUNNING: Self = Self(Cow::Borrowed("Running."));
+    const SUCCEEDED: Self = Self(Cow::Borrowed("Finished successfully.\nExit code: 0"));
+    const UNKNOWN: Self = Self(Cow::Borrowed("Finished with an unknown result."));
+    const REPLACED: Self = Self(Cow::Borrowed("Stopped to run a force run payload."));
+
+    fn failed(summary: &'static str, error: io::Error) -> Self {
+        Self(format!("{summary}\nError: {error}").into())
+    }
+
+    fn message(self) -> Cow<'static, str> {
+        self.0
+    }
 }
 
 impl From<ExitStatus> for InfologState {
     fn from(status: ExitStatus) -> Self {
         match status.code() {
-            Some(0) => Self::Succeeded,
-            Some(code) => Self::Failed(code),
-            None => status.signal().map_or(Self::Unknown, Self::Terminated),
-        }
-    }
-}
-
-impl InfologState {
-    fn message(self) -> Cow<'static, str> {
-        match self {
-            Self::Running => "Running.".into(),
-            Self::Succeeded => "Finished successfully.\nExit code: 0".into(),
-            Self::Failed(code) => format!("Finished with an error.\nExit code: {code}").into(),
-            Self::Terminated(signal) => format!("Terminated by signal {signal}.").into(),
-            Self::Unknown => "Finished with an unknown result.".into(),
-            Self::Replaced => "Stopped to run a force run payload.".into(),
+            Some(0) => Self::SUCCEEDED,
+            Some(code) => Self(format!("Finished with an error.\nExit code: {code}").into()),
+            None => status.signal().map_or(Self::UNKNOWN, |signal| {
+                Self(format!("Terminated by signal {signal}.").into())
+            }),
         }
     }
 }
 
 struct Infolog {
-    file: File,
+    file: Option<File>,
     script: ScriptKind,
 }
 
 impl Infolog {
-    fn open(request: &ScriptRequest) -> io::Result<Self> {
+    fn new(request: &ScriptRequest) -> Self {
         let file = OpenOptions::new()
             .create(true)
             .truncate(false)
             .write(true)
-            .open(request.mount_point.join(INFOLOG_FILENAME))?;
+            .open(request.mount_point.join(INFOLOG_FILENAME))
+            .ok();
 
-        Ok(Self {
+        Self {
             file,
             script: request.kind,
-        })
+        }
     }
 
-    fn update(&mut self, state: InfologState) -> io::Result<()> {
+    fn update(&mut self, state: InfologState) {
+        let Some(file) = self.file.as_mut() else {
+            return;
+        };
+
+        if Self::write(file, self.script, state).is_err() {
+            self.file = None;
+        }
+    }
+
+    fn write(file: &mut File, script: ScriptKind, state: InfologState) -> io::Result<()> {
         let contents = format!(
             "SINON {}\n{}\n\n{}\n",
             env!("CARGO_PKG_VERSION"),
-            self.script.filename(),
+            script.filename(),
             state.message(),
         );
 
-        self.file.set_len(0)?;
-        self.file.rewind()?;
-        self.file.write_all(contents.as_bytes())?;
-        self.file.sync_all()
+        file.set_len(0)?;
+        file.rewind()?;
+        file.write_all(contents.as_bytes())?;
+        file.sync_all()
     }
 }
 
+fn attempt_with_infolog<T>(
+    request: &ScriptRequest,
+    operation: impl FnOnce() -> io::Result<T>,
+    failure_message: &'static str,
+) -> Option<(T, Infolog)> {
+    let mut infolog = Infolog::new(request);
+
+    match operation() {
+        Ok(result) => Some((result, infolog)),
+        Err(error) => {
+            infolog.update(InfologState::failed(failure_message, error));
+            None
+        }
+    }
+}
+
+fn spawn_script(request: &ScriptRequest) -> io::Result<Child> {
+    let mut command = Command::new("/bin/sh");
+
+    command.arg(&request.script_path);
+    command.current_dir(&request.mount_point);
+    command.stdin(Stdio::null());
+    command.stdout(Stdio::null());
+    command.stderr(Stdio::null());
+    command.process_group(0);
+
+    command.spawn()
+}
+
 struct RunningScript {
-    infolog: Option<Infolog>,
+    infolog: Infolog,
     child: Child,
     process_group: Pid,
 }
@@ -150,17 +187,12 @@ enum StopOutcome {
 }
 
 impl RunningScript {
-    fn start(request: ScriptRequest) -> io::Result<Self> {
-        let infolog = Infolog::open(&request).ok();
-
-        let child = Command::new("/bin/sh")
-            .arg(&request.script_path)
-            .current_dir(&request.mount_point)
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .process_group(0)
-            .spawn()?;
+    fn start(request: ScriptRequest) -> Option<Self> {
+        let (child, infolog) = attempt_with_infolog(
+            &request,
+            || spawn_script(&request),
+            "Could not start the script.",
+        )?;
 
         let process_group = Pid::from_raw(child.id() as i32);
         let mut running = Self {
@@ -169,9 +201,9 @@ impl RunningScript {
             process_group,
         };
 
-        running.update_infolog(InfologState::Running);
+        running.infolog.update(InfologState::RUNNING);
 
-        Ok(running)
+        Some(running)
     }
 
     fn exit_status(&mut self) -> io::Result<Option<ExitStatus>> {
@@ -181,10 +213,10 @@ impl RunningScript {
     fn terminate(&mut self) -> io::Result<()> {
         let state = match self.stop_process()? {
             StopOutcome::Exited(status) => status.into(),
-            StopOutcome::Replaced => InfologState::Replaced,
+            StopOutcome::Replaced => InfologState::REPLACED,
         };
 
-        self.update_infolog(state);
+        self.infolog.update(state);
 
         Ok(())
     }
@@ -203,12 +235,6 @@ impl RunningScript {
         self.child.wait()?;
 
         Ok(StopOutcome::Replaced)
-    }
-
-    fn update_infolog(&mut self, state: InfologState) {
-        if let Some(infolog) = self.infolog.as_mut() {
-            let _ = infolog.update(state);
-        }
     }
 
     fn signal_group(&self, signal: Signal) -> io::Result<bool> {
@@ -233,9 +259,9 @@ impl ScriptRunner {
         }
     }
 
-    pub(crate) fn mounted(&mut self, mount_point: &Path, recovery_allowed: bool) -> io::Result<()> {
+    pub(crate) fn mounted(&mut self, mount_point: &Path, recovery_allowed: bool) {
         let Some(request) = discover_script(mount_point, recovery_allowed) else {
-            return Ok(());
+            return;
         };
 
         if request.force {
@@ -250,27 +276,37 @@ impl ScriptRunner {
             .retain(|request| request.mount_point != mount_point);
     }
 
-    pub(crate) fn poll(&mut self) -> io::Result<()> {
+    pub(crate) fn poll(&mut self) {
         if let Some(running) = self.running.as_mut() {
-            let Some(status) = running.exit_status()? else {
-                return Ok(());
-            };
-
-            running.update_infolog(status.into());
-            self.running = None;
+            match running.exit_status() {
+                Ok(Some(status)) => {
+                    running.infolog.update(status.into());
+                    self.running = None;
+                }
+                Ok(None) | Err(_) => return,
+            }
         }
 
         self.start_when_idle()
     }
 
-    fn submit(&mut self, request: ScriptRequest) -> io::Result<()> {
+    fn submit(&mut self, request: ScriptRequest) {
         self.waiting.push_back(request);
         self.start_when_idle()
     }
 
-    fn replace_running(&mut self, request: ScriptRequest) -> io::Result<()> {
+    fn replace_running(&mut self, request: ScriptRequest) {
         if let Some(running) = self.running.as_mut() {
-            running.terminate()?;
+            let stopped = attempt_with_infolog(
+                &request,
+                || running.terminate(),
+                "Could not stop the running script.",
+            );
+
+            if stopped.is_none() {
+                return;
+            }
+
             self.running = None;
         }
 
@@ -278,15 +314,13 @@ impl ScriptRunner {
         self.start_when_idle()
     }
 
-    fn start_when_idle(&mut self) -> io::Result<()> {
+    fn start_when_idle(&mut self) {
         if self.running.is_some() {
-            return Ok(());
+            return;
         }
 
         if let Some(request) = self.waiting.pop_front() {
-            self.running = Some(RunningScript::start(request)?);
+            self.running = RunningScript::start(request);
         }
-
-        Ok(())
     }
 }

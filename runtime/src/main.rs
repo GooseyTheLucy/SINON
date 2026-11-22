@@ -43,7 +43,7 @@ fn process_media_changes(
     for event in media.scan()? {
         match event {
             MediaEvent::Mounted(mount_point) => {
-                scripts.mounted(&mount_point, recovery_allowed)?;
+                scripts.mounted(&mount_point, recovery_allowed);
             }
             MediaEvent::Unmounted(mount_point) => {
                 scripts.unmounted(&mount_point);
@@ -73,7 +73,7 @@ fn main() -> io::Result<()> {
             recovery_is_allowed(recovery_deadline),
         )?;
 
-        scripts.poll()?;
+        scripts.poll();
         thread::sleep(SCAN_INTERVAL);
     }
 }
