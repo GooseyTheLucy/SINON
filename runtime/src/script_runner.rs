@@ -2,9 +2,8 @@
 // Copyright © 2026 SINON contributors
 
 use std::collections::VecDeque;
-use std::fmt;
-use std::fs::OpenOptions;
-use std::io::{self, Write};
+use std::fs::{File, OpenOptions};
+use std::io::{self, Seek, Write};
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
@@ -91,47 +90,68 @@ impl From<ExitStatus> for InfologState {
     }
 }
 
-impl fmt::Display for InfologState {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl InfologState {
+    fn message(self) -> Cow<'static, str> {
         match self {
-            Self::Running => formatter.write_str("Running."),
-            Self::Succeeded => formatter.write_str("Finished successfully.\nExit code: 0"),
-            Self::Failed(code) => {
-                write!(formatter, "Finished with an error.\nExit code: {code}")
-            }
-            Self::Terminated(signal) => {
-                write!(formatter, "Terminated by signal {signal}.")
-            }
-            Self::Unknown => formatter.write_str("Finished with an unknown result."),
-            Self::Replaced => formatter.write_str("Stopped to run a force run payload."),
+            Self::Running => "Running.".into(),
+            Self::Succeeded => "Finished successfully.\nExit code: 0".into(),
+            Self::Failed(code) => format!("Finished with an error.\nExit code: {code}").into(),
+            Self::Terminated(signal) => format!("Terminated by signal {signal}.").into(),
+            Self::Unknown => "Finished with an unknown result.".into(),
+            Self::Replaced => "Stopped to run a force run payload.".into(),
         }
     }
 }
 
-fn write_infolog(request: &ScriptRequest, state: InfologState) -> io::Result<()> {
-    let path = request.mount_point.join(INFOLOG_FILENAME);
-    let mut file = OpenOptions::new()
-        .create(true)
-        .truncate(true)
-        .write(true)
-        .open(path)?;
+struct Infolog {
+    file: File,
+    script: ScriptKind,
+}
 
-    writeln!(file, "SINON {}", env!("CARGO_PKG_VERSION"))?;
-    writeln!(file, "{}", request.kind.filename())?;
-    writeln!(file)?;
-    writeln!(file, "{state}")?;
+impl Infolog {
+    fn open(request: &ScriptRequest) -> io::Result<Self> {
+        let file = OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(request.mount_point.join(INFOLOG_FILENAME))?;
 
-    file.sync_all()
+        Ok(Self {
+            file,
+            script: request.kind,
+        })
+    }
+
+    fn update(&mut self, state: InfologState) -> io::Result<()> {
+        let contents = format!(
+            "SINON {}\n{}\n\n{}\n",
+            env!("CARGO_PKG_VERSION"),
+            self.script.filename(),
+            state.message(),
+        );
+
+        self.file.set_len(0)?;
+        self.file.rewind()?;
+        self.file.write_all(contents.as_bytes())?;
+        self.file.sync_all()
+    }
 }
 
 struct RunningScript {
-    request: ScriptRequest,
+    infolog: Option<Infolog>,
     child: Child,
     process_group: Pid,
 }
 
+enum StopOutcome {
+    Exited(ExitStatus),
+    Replaced,
+}
+
 impl RunningScript {
     fn start(request: ScriptRequest) -> io::Result<Self> {
+        let infolog = Infolog::open(&request).ok();
+
         let child = Command::new("/bin/sh")
             .arg(&request.script_path)
             .current_dir(&request.mount_point)
@@ -142,8 +162,8 @@ impl RunningScript {
             .spawn()?;
 
         let process_group = Pid::from_raw(child.id() as i32);
-        let running = Self {
-            request,
+        let mut running = Self {
+            infolog,
             child,
             process_group,
         };
@@ -158,27 +178,36 @@ impl RunningScript {
     }
 
     fn terminate(&mut self) -> io::Result<()> {
+        let state = match self.stop_process()? {
+            StopOutcome::Exited(status) => status.into(),
+            StopOutcome::Replaced => InfologState::Replaced,
+        };
+
+        self.update_infolog(state);
+
+        Ok(())
+    }
+
+    fn stop_process(&mut self) -> io::Result<StopOutcome> {
         if let Some(status) = self.exit_status()? {
-            self.update_infolog(status.into());
-            return Ok(());
+            return Ok(StopOutcome::Exited(status));
         }
 
         if !self.signal_group(Signal::SIGTERM)? {
-            let status = self.child.wait()?;
-            self.update_infolog(status.into());
-            return Ok(());
+            return Ok(StopOutcome::Exited(self.child.wait()?));
         }
 
         thread::sleep(TERMINATION_GRACE);
         self.signal_group(Signal::SIGKILL)?;
         self.child.wait()?;
-        self.update_infolog(InfologState::Replaced);
 
-        Ok(())
+        Ok(StopOutcome::Replaced)
     }
 
-    fn update_infolog(&self, state: InfologState) {
-        let _ = write_infolog(&self.request, state);
+    fn update_infolog(&mut self, state: InfologState) {
+        if let Some(infolog) = self.infolog.as_mut() {
+            let _ = infolog.update(state);
+        }
     }
 
     fn signal_group(&self, signal: Signal) -> io::Result<bool> {
@@ -230,16 +259,12 @@ impl ScriptRunner {
             self.running = None;
         }
 
-        self.start_next()
+        self.start_when_idle()
     }
 
     fn submit(&mut self, request: ScriptRequest) -> io::Result<()> {
-        if self.running.is_some() {
-            self.waiting.push_back(request);
-            return Ok(());
-        }
-
-        self.start_request(request)
+        self.waiting.push_back(request);
+        self.start_when_idle()
     }
 
     fn replace_running(&mut self, request: ScriptRequest) -> io::Result<()> {
@@ -248,19 +273,18 @@ impl ScriptRunner {
             self.running = None;
         }
 
-        self.start_request(request)
+        self.waiting.push_front(request);
+        self.start_when_idle()
     }
 
-    fn start_next(&mut self) -> io::Result<()> {
-        let Some(request) = self.waiting.pop_front() else {
+    fn start_when_idle(&mut self) -> io::Result<()> {
+        if self.running.is_some() {
             return Ok(());
-        };
+        }
 
-        self.start_request(request)
-    }
-
-    fn start_request(&mut self, request: ScriptRequest) -> io::Result<()> {
-        self.running = Some(RunningScript::start(request)?);
+        if let Some(request) = self.waiting.pop_front() {
+            self.running = Some(RunningScript::start(request)?);
+        }
 
         Ok(())
     }
