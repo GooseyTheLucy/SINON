@@ -1,5 +1,5 @@
 [workspace]
-members = ["runtime"]
+members = ["installer", "runtime"]
 resolver = "3"
 
 [workspace.package]
