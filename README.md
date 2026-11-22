@@ -88,13 +88,13 @@ For complete installation, payload, recovery, and uninstallation instructions, s
 
 ## AI usage and contribution rules
 
-SINON's code was written and reviewed entirely by hand, and the codebase is understood in its entirety.
+SINON's code was written entirely by hand, reviewed by humans, and the codebase is understood in its entirety. AI-assisted tools have been used for testing and code quality review within SINON, as a last-resort check to prevent human errors from slipping through (although Rust already helps here). 
 
-SINON is designed to be human-first, readable, and easily understood. The unfortunate reality of the world in `[CURRENT_YEAR]` is vibe coded slop is inescapable. Therefore, it's not possible nor reasonable to restrict the use of AI tools in contributions to SINON.
+SINON is designed to be human-first, readable, and easily understood. The unfortunate reality of the world in `[CURRENT_YEAR]` is that vibe coded slop is inescapable. Therefore, it's not possible nor reasonable to prohibit the use of AI tools in contributions to SINON.
 
-Instead, any AI usage must be disclosed in merge requests, issues, and other submitted contributions. Contributors must understand the code they submit in its entirety.
+Instead, any AI use must be disclosed in merge requests, issues, and other submitted contributions. Contributors must understand the code they submit in its entirety.
 
-Every merge request will be reviewed by a human. Contributions will only be accepted when the code meets the project's quality standards and the contributor demonstrates an understanding of the submitted work.
+Every merge request will be reviewed by a human. Reviewers may also use AI-assisted tools as part of that review. Contributions will only be accepted when the code meets the project's quality standards and the contributor demonstrates an understanding of the submitted work.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for more information.
 
