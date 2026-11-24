@@ -10,10 +10,9 @@ use procfs::process::all_processes;
 
 const STAGED_ROOT: &str = "/rw_data/mnt/root";
 const UPDATE_SCRIPT: &str = "etc/update_start_5w.sh";
-const INSTALLATION_PREREQUISITES: [&str; 3] = [
+const INSTALLATION_PREREQUISITES: [&str; 2] = [
     "etc/smack_setup.sh",
     "lib/systemd/system/smack-setup.service",
-    "etc/systemd/system/multi-user.target.wants",
 ];
 const POLL_INTERVAL: Duration = Duration::from_secs(1);
 const WAIT_LIMIT: Duration = Duration::from_hours(2);

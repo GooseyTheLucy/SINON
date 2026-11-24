@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright © 2026 SINON contributors
 
+mod installation;
+mod smack_override;
 mod staged_root;
 
 use std::io;
@@ -16,7 +18,7 @@ fn main() {
 fn run() -> io::Result<()> {
     let staged_root = staged_root::wait()?;
 
-    println!("Staged root available at {}", staged_root.display());
-
-    Ok(())
+    installation::install(&staged_root)?;
+    smack_override::apply(&staged_root)?;
+    installation::enable_runtime_service(&staged_root)
 }
