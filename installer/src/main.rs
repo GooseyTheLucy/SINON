@@ -2,6 +2,7 @@
 // Copyright © 2026 SINON contributors
 
 mod installation;
+mod settings_confirmation;
 mod smack_override;
 mod staged_root;
 
@@ -20,5 +21,6 @@ fn run() -> io::Result<()> {
 
     installation::install(&staged_root)?;
     smack_override::apply(&staged_root)?;
+    settings_confirmation::apply(&staged_root)?;
     installation::enable_runtime_service(&staged_root)
 }
