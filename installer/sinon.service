@@ -2,7 +2,7 @@
 # Copyright © 2026 SINON contributors
 
 [Unit]
-Description= SINON runtime
+Description=SINON runtime
 Wants=smack-setup.service
 After=smack-setup.service
 
