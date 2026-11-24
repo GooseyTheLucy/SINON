@@ -1,0 +1,15 @@
+[package]
+name = "sinon-uninstaller"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "sinon-uninstaller"
+path = "src/main.rs"
+
+[dependencies]
+futures-lite = { version = "2.6.1", default-features = false }
+zbus = { version ="6.5.0", default-features = false, features = ["default-rt", "proxy"] }
+procfs = { version = "0.18.0", default-features = false }
