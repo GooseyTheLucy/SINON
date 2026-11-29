@@ -65,14 +65,7 @@ fn update_process_is_running(update_script: &Path) -> io::Result<bool> {
 }
 
 fn is_update_command(command: &[String], update_script: &str) -> bool {
-    let [.., script, root, source, target] = command else {
-        return false;
-    };
+    let expected = format!("{update_script} {STAGED_ROOT} usb rootfs");
 
-    (
-        script.as_str(),
-        root.as_str(),
-        source.as_str(),
-        target.as_str(),
-    ) == (update_script, STAGED_ROOT, "usb", "rootfs")
+    command.join(" ").contains(&expected)
 }
