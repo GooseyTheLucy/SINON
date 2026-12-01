@@ -28,18 +28,28 @@ SINON is a software jailbreak installer for Hyundai Motor Group's Linux-based St
 
 ## Compatibility
 
-SINON should be compatible with any unpatched `S5W_L` vehicle using the UNECE updater path. You can check which updater path your vehicle uses at [Gen5W Quick Check](https://gen5w-check.jailbreak.guide/).
+SINON is designed to be compatible with Standard-class Gen5W (`S5W_L`) vehicles using the UNECE updater path. You can check which updater path your vehicle uses at [Gen5W Quick Check](https://gen5w-check.jailbreak.guide/).
 
-Hyundai may patch the installation method in future firmware versions. It has currently been confirmed working on software versions up to and including `260319`.
+### Compatibility status
 
-SINON has not been tested on every compatible vehicle. It was developed and tested on an Australian market Hyundai IONIQ 6.
+| Vehicle | Market | Installed software | Update software | Result |
+|---|---|---|---|---|
+| Hyundai IONIQ 6 | Australia | `260319` | `260319` | Confirmed |
+| Hyundai IONIQ 6 | Europe | `260128` | `260128` | Testing |
+| Hyundai INSTER | Europe | `260128` | `260128` | Testing |
+
+Additional vehicles and software versions are currently being tested.
+
+Hyundai patched the current installation method in software version `260820`, released as part of the 2026 November infotainment update. The patch is not retroactive: a vulnerable earlier version may still be able to install SINON while upgrading to a modified `260820` update. Once `260820` is running, however, the current method cannot be used to install or reinstall SINON.
+
+Do not assume compatibility just because the builder accepts an update. The builder is designed to apply the install to any valid update, but it does not (and cannot guarantee compatibility).
 
 If your vehicle uses a different software platform or updater path:
 
-- For a non-UNECE `S5W_L` system, [SCOURGE](https://github.com/nickles-lee/hkg_SCOURGE) may be a suitable alternative.
-- For a `S5W_M` system, see [NEMESIS](https://github.com/xwtk/hmg_nemesis).
+- For a non-UNECE `S5W_L` system, either [usb2root](https://github.com/CloudPapi/gen5w-s5w_l-usb2root) or [SCOURGE](https://github.com/nickles-lee/hkg_SCOURGE) may be a suitable alternative.
+- For an `S5W_M` system, see [NEMESIS](https://github.com/xwtk/hmg_nemesis).
 
-SINON is unaffiliated with, and does not endorse either project. These links are provided only to point owners of cars that aren't compatible with SINON towards potentially relevant alternatives.
+SINON is unaffiliated with and does not endorse any of the above projects. These links are provided only to direct owners of incompatible vehicles towards potentially relevant alternatives.
 
 ## Philosophy
 
@@ -47,12 +57,11 @@ SINON is intended to be a foundation for Linux-based jailbreaks, not a collectio
 
 SINON's features include:
 - placing SMACK into permissive mode so that its access-control policy does not prevent payloads from working
-- disabling the Bluelink provided OTA update feature (OTA updates are still available via USB)
 - providing a small USB payload runner for executing user-supplied code as root
 - adding a visible entry to the Settings application confirming that SINON is installed
-- provides a boot-time recovery path for emergency recovery
-- supports clean uninstallation; and
-- provides an entry point to install other projects, including its companion project, Overripe.
+- providing a boot-time recovery path for emergency recovery
+- supporting clean uninstallation
+- providing an entry point to install other projects, including its future companion project, Overripe.
 
 SINON deliberately does not provide vehicle features such as:
 - wireless CarPlay or Android Auto
@@ -61,9 +70,9 @@ SINON deliberately does not provide vehicle features such as:
 - manual battery preconditioning controls; or
 - CarPlay Ultra.
 
-Some of these features may be technically possible on the platform, but they are intentionally outside SINON's scope. Users who want these features should refer to Overripe as they may be available as Overripe mod packages.
+Some of these features may be technically possible on the platform, but they are intentionally outside SINON's scope. Users who want these features should refer to Overripe as some may eventually be available as separate mod packages in the future.
 
-Keeping SINON small makes it easier to understand, audit, recover, and remove. Installing SINON should not silently turn the head unit into something else; it should give its owner a reliable way to decide what runs on it, no matter what that software may be.
+Keeping SINON small makes it easier to understand, maintain, recover, and remove. Installing SINON should not silently turn the head unit into something else; it should give its owner a reliable way to decide what runs on it, no matter what that software may be.
 
 ## Responsible use
 
@@ -76,13 +85,53 @@ The creators of SINON do not support using SINON to:
 - deliberately damage property; or
 - knowingly endanger vehicle occupants or other road users.
 
-No assistance will be provided for these or similarly unethical use cases, and contributions designed to enable them will be rejected and you may be restricted from contributing to SINON.
+No assistance will be provided for these or similarly unethical use cases. Contributions designed to enable them will be rejected, and people seeking such assistance may be restricted from contributing or otherwise participating in the project.
 
 This responsible-use statement is a project policy. It does not add restrictions to the rights granted under this project's license.
 
 ## Usage
 
-<!-- add usage instructions and information once implemented -->
+SINON’s builder creates an installation update from an untouched official Hyundai update. Always use firmware intended for your exact vehicle and region.
+
+The builder currently runs on Linux. Windows users should use WSL.
+
+### Build SINON
+
+From the repository root:
+
+```sh
+./build.sh
+```
+
+### Create the installation update
+
+```sh
+./target/release/sinon-builder --update-dir "/path/to/stock-update" --output "/path/to/SINON-update"
+```
+
+The output directory must not already exist.
+
+Format an empty USB drive as exFAT, then copy the **contents** of `SINON-update` directly to the USB root. Do not copy the enclosing `SINON-update` directory itself.
+
+Safely eject the USB drive, insert it into the vehicle, and start the normal USB software-update process. Keep the vehicle powered and the USB connected until the update has finished and the system has rebooted.
+
+After rebooting, open **Settings → General → Software Information**. A SINON entry displaying the installed version confirms that installation completed.
+
+### Run a payload
+
+Place a shell script named `payload.sh` in the root of a USB drive:
+
+```sh
+#!/bin/sh
+
+printf '%s\n' "Hello from SINON." > ./SINON-PAYLOAD.txt
+```
+
+Insert the USB drive after the infotainment system has booted. SINON runs `payload.sh` as root, using the USB root as its working directory.
+
+The script does not need to be marked executable because SINON runs it through `/bin/sh`. Standard output and standard error are discarded, so payloads should write any required output to the USB themselves.
+
+When it can write to the payload USB, SINON creates or updates SINON.log beside the selected script with its execution status.
 
 For complete installation, payload, recovery, and uninstallation instructions, see the [SINON Wiki](https://gitlab.com/lu.cy/sinon/-/wikis/home).
 
@@ -104,7 +153,7 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before openin
 
 ## License
 
-SINON is free and open-source software licensed under the [GNU General Public License version 3](LICENSE)
+SINON is free and open-source software licensed under the [GNU General Public License version 3 only](LICENSE).
 
 Copyright © 2026 SINON contributors.
 
