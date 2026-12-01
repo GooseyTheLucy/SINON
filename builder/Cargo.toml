@@ -1,0 +1,11 @@
+[package]
+name = "sinon-builder"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+byteorder = "1"
+crc32fast = "1"
+binrw = "0.15"
+clap = { version = "4", features = ["derive"] }
