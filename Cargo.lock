@@ -478,7 +478,7 @@ dependencies = [
 
 [[package]]
 name = "sinon-builder"
-version = "0.1.0-dev.6"
+version = "0.1.0-alpha.1"
 dependencies = [
  "binrw",
  "byteorder",
@@ -488,21 +488,21 @@ dependencies = [
 
 [[package]]
 name = "sinon-installer"
-version = "0.1.0-dev.6"
+version = "0.1.0-alpha.1"
 dependencies = [
  "procfs",
 ]
 
 [[package]]
 name = "sinon-runtime"
-version = "0.1.0-dev.6"
+version = "0.1.0-alpha.1"
 dependencies = [
  "nix",
 ]
 
 [[package]]
 name = "sinon-uninstaller"
-version = "0.1.0-dev.6"
+version = "0.1.0-alpha.1"
 dependencies = [
  "futures-lite",
  "procfs",

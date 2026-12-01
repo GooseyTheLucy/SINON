@@ -3,7 +3,7 @@ members = ["builder","installer", "runtime", "uninstaller"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.0-dev.6"
+version = "0.1.0-alpha.1"
 edition = "2024"
 license = "GPL-3.0-only"
 
