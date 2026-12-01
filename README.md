@@ -7,6 +7,7 @@
 [Wiki](https://gitlab.com/lu.cy/sinon/-/wikis/home)
  | [Contributing](CONTRIBUTING.md)
  | [License](LICENSE)
+ | [Ko-fi](https://ko-fi.com/gooseythelucy)
 
 SINON is a software jailbreak installer for Hyundai Motor Group's Linux-based Standard-class Gen5W (`S5W_L`) in-car infotainment systems using the UNECE update path.
 
@@ -150,6 +151,16 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for more infor
 ## Contributing
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or merge request.
+
+## Support SINON
+
+SINON is developed independently and made available free of charge. Researching the platform, writing and reviewing code, maintaining documentation, preparing multi-gigabyte update packages, and testing changes on real hardware all take considerable time and effort. Physical testing also requires access to vehicles or head units, USB media, test equipment, and substantial storage.
+
+Donations help me continue this work across SINON and related Gen5W projects, including further compatibility testing and documentation.
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/gooseythelucy)
+
+Donations are entirely optional and do not purchase support, development priority, features, or any guarantee of compatibility.
 
 ## License
 
