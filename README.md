@@ -138,7 +138,9 @@ For complete installation, payload, recovery, and uninstallation instructions, s
 
 ## AI usage and contribution rules
 
-SINON's code was written entirely by hand, reviewed by humans, and the codebase is understood in its entirety. AI-assisted tools have been used for testing and code quality review within SINON, as a last-resort check to prevent human errors from slipping through (although Rust already helps here). 
+SINON is human-led. Its code is reviewed by humans, and the codebase is understood in its entirety. AI-assisted tools have been primarily used for testing and code quality review within SINON, as a last-resort check to prevent human errors from slipping through (although Rust already helps here).
+
+`AGENTS.md` was drafted with AI assistance and reviewed by a human. I do not know how agent instruction files are supposed to work and have no real interest in learning, but people *will* try to vibe code nonsense for this project. Giving their agents some rules to follow is probably better than leaving them entirely unsupervised.
 
 SINON is designed to be human-first, readable, and easily understood. The unfortunate reality of the world in `[CURRENT_YEAR]` is that vibe coded slop is inescapable. Therefore, it's not possible nor reasonable to prohibit the use of AI tools in contributions to SINON.
 
