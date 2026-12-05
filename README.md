@@ -34,9 +34,9 @@ SINON is a software jailbreak installer for Hyundai Motor Group's Linux-based St
 
 ## Support SINON
 
-SINON is developed independently and made available free of charge. Researching the platform, writing and reviewing code, maintaining documentation, preparing multi-gigabyte update packages, and testing changes on real hardware all take considerable time, effort, storage space, and. Physical testing also requires access to vehicles or head units, USB media, test equipment, and substantial storage.
+SINON is developed independently and made available free of charge. Researching the platform, writing and reviewing code, maintaining documentation, preparing multi-gigabyte update packages, and testing changes on real hardware all take considerable time, effort, storage space, and the costs associated with that.
 
-Donations help me continue this work across SINON and related Gen5W projects, including further compatibility testing and documentation.
+Donations help me continue this work across SINON and related Gen5W projects, including further compatibility testing and documentation, and help cover the costs of storage, USB media, test equipment, vehicle access, and the time spent developing SINON and my related Gen5W projects.
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/gooseythelucy)
 
@@ -55,7 +55,7 @@ SINON is designed to be compatible with Standard-class Gen5W (`S5W_L`) vehicles 
 | 2024 Hyundai INSTER | Europe | `260128` | `260128` | Confirmed |
 | 2025 Kia Ceed PD | Europe | `260128` | `260128` | Confirmed |
 
-Additional vehicles and software versions are currently being tested.
+The [Compatibility wiki page](https://gitlab.com/lu.cy/sinon/-/wikis/compatibility) is the maintained compatibility list and may contain newer reports than this README.
 
 Hyundai patched the current installation method in software version `260820`, released as part of the 2026 November infotainment update. The patch is not retroactive: a vulnerable earlier version may still be able to install SINON while upgrading to a modified `260820` update. Once `260820` is running, however, the current method cannot be used to install or reinstall SINON.
 
@@ -110,39 +110,17 @@ This responsible-use statement is a project policy. It does not add restrictions
 
 SINON’s builder creates an installation update from an untouched official Hyundai update. Always use firmware intended for your exact vehicle and region.
 
-Download the release for your computer's operating system from the [releases page](https://gitlab.com/lu.cy/sinon/-/releases).
+Download the builder for your operating system from the [latest SINON release](https://gitlab.com/lu.cy/sinon/-/releases), then follow the [installation guide](https://gitlab.com/lu.cy/sinon/-/wikis/installation).
 
-### Create the installation update
+The wiki also explains how to:
 
-```sh
-./target/release/sinon-builder --update-dir "/path/to/stock-update" --output "/path/to/SINON-update"
-```
+- [check compatibility](https://gitlab.com/lu.cy/sinon/-/wikis/compatibility)
+- [run payloads and use SINON](https://gitlab.com/lu.cy/sinon/-/wikis/using-sinon)
+- [troubleshoot problems](https://gitlab.com/lu.cy/sinon/-/wikis/troubleshooting)
+- [uninstall SINON](https://gitlab.com/lu.cy/sinon/-/wikis/uninstallation)
+- [report an issue](https://gitlab.com/lu.cy/sinon/-/wikis/reporting-issues)
 
-The output directory must not already exist.
-
-Format an empty USB drive as exFAT, then copy the **contents** of `SINON-update` directly to the USB root. Do not copy the enclosing `SINON-update` directory itself.
-
-Safely eject the USB drive, insert it into the vehicle, and start the normal USB software-update process. Keep the vehicle powered and the USB connected until the update has finished and the system has rebooted.
-
-After rebooting, open Settings -> General -> Version Info. A SINON entry displaying the installed version confirms that installation completed.
-
-### Run a payload
-
-Place a shell script named `payload.sh` in the root of a USB drive:
-
-```sh
-#!/bin/sh
-
-printf '%s\n' "Hello from SINON." > ./SINON-PAYLOAD.txt
-```
-
-Insert the USB drive after the infotainment system has booted. SINON runs `payload.sh` as root, using the USB root as its working directory.
-
-The script does not need to be marked executable because SINON runs it through `/bin/sh`. Standard output and standard error are discarded, so payloads should write any required output to the USB themselves.
-
-When it can write to the payload USB, SINON creates or updates SINON.log beside the selected script with its execution status.
-
-For complete installation, payload, recovery, and uninstallation instructions, see the [SINON Wiki](https://gitlab.com/lu.cy/sinon/-/wikis/home).
+Instructions for building SINON itself are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## AI usage and contribution rules
 
