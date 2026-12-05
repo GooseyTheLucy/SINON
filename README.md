@@ -25,7 +25,22 @@ SINON is a software jailbreak installer for Hyundai Motor Group's Linux-based St
 >
 > While great care is taken to reduce the risk of Bad Things happening, SINON is provided as-is and without warranty.
 
+> [!important] SINON is free software
+> If you paid for SINON, or paid someone to install it for you, you were scammed. Ask for your money back.
+>
+> SINON has no paid edition, activation fee, authorised reseller, or approved installation service. Installation is intentionally simple and fully documented in the [SINON Wiki](https://gitlab.com/lu.cy/sinon/-/wikis/home).
+
 [[_TOC_]]
+
+## Support SINON
+
+SINON is developed independently and made available free of charge. Researching the platform, writing and reviewing code, maintaining documentation, preparing multi-gigabyte update packages, and testing changes on real hardware all take considerable time, effort, storage space, and. Physical testing also requires access to vehicles or head units, USB media, test equipment, and substantial storage.
+
+Donations help me continue this work across SINON and related Gen5W projects, including further compatibility testing and documentation.
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/gooseythelucy)
+
+Donations are entirely optional and do not purchase support, development priority, features, or any guarantee of compatibility.
 
 ## Compatibility
 
@@ -35,9 +50,10 @@ SINON is designed to be compatible with Standard-class Gen5W (`S5W_L`) vehicles 
 
 | Vehicle | Market | Installed software | Update software | Result |
 |---|---|---|---|---|
-| Hyundai IONIQ 6 | Australia | `260319` | `260319` | Confirmed |
-| Hyundai IONIQ 6 | Europe | `260128` | `260128` | Testing |
-| Hyundai INSTER | Europe | `260128` | `260128` | Testing |
+| 2023 Hyundai IONIQ 6 | Australia | `260319` | `260319` | Confirmed |
+| 2023 Hyundai IONIQ 6 | Europe | `260128` | `260128` | Confirmed |
+| 2024 Hyundai INSTER | Europe | `260128` | `260128` | Confirmed |
+| 2025 Kia Ceed PD | Europe | `260128` | `260128` | Confirmed |
 
 Additional vehicles and software versions are currently being tested.
 
@@ -48,7 +64,7 @@ Do not assume compatibility just because the builder accepts an update. The buil
 If your vehicle uses a different software platform or updater path:
 
 - For a non-UNECE `S5W_L` system, either [usb2root](https://github.com/CloudPapi/gen5w-s5w_l-usb2root) or [SCOURGE](https://github.com/nickles-lee/hkg_SCOURGE) may be a suitable alternative.
-- For an `S5W_M` system, see [NEMESIS](https://github.com/xwtk/hmg_nemesis).
+- For an `S5W_M` system, see [NEMESIS](https://github.com/xwtk/hmg_nemesis) or [HMG-API](https://github.com/Open-HMG/HMG-API).
 
 SINON is unaffiliated with and does not endorse any of the above projects. These links are provided only to direct owners of incompatible vehicles towards potentially relevant alternatives.
 
@@ -94,15 +110,7 @@ This responsible-use statement is a project policy. It does not add restrictions
 
 SINON’s builder creates an installation update from an untouched official Hyundai update. Always use firmware intended for your exact vehicle and region.
 
-The builder currently runs on Linux. Windows users should use WSL.
-
-### Build SINON
-
-From the repository root:
-
-```sh
-./build.sh
-```
+Download the release for your computer's operating system from the [releases page](https://gitlab.com/lu.cy/sinon/-/releases).
 
 ### Create the installation update
 
@@ -116,7 +124,7 @@ Format an empty USB drive as exFAT, then copy the **contents** of `SINON-update`
 
 Safely eject the USB drive, insert it into the vehicle, and start the normal USB software-update process. Keep the vehicle powered and the USB connected until the update has finished and the system has rebooted.
 
-After rebooting, open **Settings → General → Software Information**. A SINON entry displaying the installed version confirms that installation completed.
+After rebooting, open Settings -> General -> Version Info. A SINON entry displaying the installed version confirms that installation completed.
 
 ### Run a payload
 
@@ -153,16 +161,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for more infor
 ## Contributing
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or merge request.
-
-## Support SINON
-
-SINON is developed independently and made available free of charge. Researching the platform, writing and reviewing code, maintaining documentation, preparing multi-gigabyte update packages, and testing changes on real hardware all take considerable time and effort. Physical testing also requires access to vehicles or head units, USB media, test equipment, and substantial storage.
-
-Donations help me continue this work across SINON and related Gen5W projects, including further compatibility testing and documentation.
-
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/gooseythelucy)
-
-Donations are entirely optional and do not purchase support, development priority, features, or any guarantee of compatibility.
 
 ## License
 
