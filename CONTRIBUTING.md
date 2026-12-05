@@ -8,7 +8,7 @@ SINON modifies vehicle infotainment software, so changes must be understandable,
 
 SINON is a small foundation for installing and running software on supported systems. Contributions should support its installer, runtime, uninstaller, builder, compatibility, recovery, or documentation.
 
-Vehicle-feature modifications generally belong in separate projects such as Overripe rather than SINON itself. Read the project philosophy in [README.md](README.md) before proposing a substantial feature.
+Vehicle-feature modifications generally belong in separate projects rather than SINON itself. Read the project philosophy in [README.md](README.md) before proposing a substantial feature.
 
 Contributions that conflict with SINON’s responsible-use policy will be rejected.
 

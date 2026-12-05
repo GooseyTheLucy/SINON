@@ -78,7 +78,7 @@ SINON's features include:
 - adding a visible entry to the Settings application confirming that SINON is installed
 - providing a boot-time recovery path for emergency recovery
 - supporting clean uninstallation
-- providing an entry point to install other projects, including its future companion project, Overripe.
+- providing an entry point for installing seperate modification packages.
 
 SINON deliberately does not provide vehicle features such as:
 - wireless CarPlay or Android Auto
@@ -87,7 +87,7 @@ SINON deliberately does not provide vehicle features such as:
 - manual battery preconditioning controls; or
 - CarPlay Ultra.
 
-Some of these features may be technically possible on the platform, but they are intentionally outside SINON's scope. Users who want these features should refer to Overripe as some may eventually be available as separate mod packages in the future.
+Some of these features may be technically possible on the platform, but they are intentionally outside SINON's scope, and may eventually be provided by separate projects.
 
 Keeping SINON small makes it easier to understand, maintain, recover, and remove. Installing SINON should not silently turn the head unit into something else; it should give its owner a reliable way to decide what runs on it, no matter what that software may be.
 
