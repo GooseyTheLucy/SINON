@@ -64,10 +64,8 @@ Do not assume compatibility just because the builder accepts an update. The buil
 
 If your vehicle uses a different software platform or updater path:
 
-- For a non-UNECE `S5W_L` system, either [usb2root](https://github.com/CloudPapi/gen5w-s5w_l-usb2root) or [SCOURGE](https://github.com/nickles-lee/hkg_SCOURGE) may be a suitable alternative.
-- For an `S5W_M` system, see [NEMESIS](https://github.com/xwtk/hmg_nemesis) or [HMG-API](https://github.com/Open-HMG/HMG-API).
-
-SINON is unaffiliated with and does not endorse any of the above projects. These links are provided only to direct owners of incompatible vehicles towards potentially relevant alternatives.
+- For a legacy `S5W_L` system, use [ERIS](https://gitlab.com/lu.cy/eris), SINON's sister project for legacy cars.
+- For an `S5W_M` system, see [NEMESIS](https://github.com/xwtk/hmg_nemesis) or [HMG-API](https://github.com/Open-HMG/HMG-API). These are independent projects: SINON is not affiliated with and does not endorse them. These links are provided only to direct owners of incompatible vehicles towards potentially relevant alternatives.
 
 ## Philosophy
 
