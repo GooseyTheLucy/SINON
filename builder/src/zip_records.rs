@@ -46,6 +46,24 @@ impl<'a> Entry<'a> {
         }
     }
 
+    pub(crate) fn deflated(
+        name: &'a str,
+        compressed: &'a [u8],
+        crc32: u32,
+        uncompressed_size: u32,
+    ) -> Self {
+        Self {
+            name,
+            contents: compressed,
+            crc32,
+            uncompressed_size: Some(uncompressed_size),
+            format: EntryFormat {
+                compression_method: 8,
+                ..STORED_FORMAT
+            },
+        }
+    }
+
     pub(crate) fn regression(
         name: &'a str,
         payload: &'a [u8],

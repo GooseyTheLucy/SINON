@@ -50,6 +50,7 @@ SINON is designed to be compatible with Standard-class Gen5W (`S5W_L`) vehicles 
 
 | Vehicle | Market | Installed software | Update software | Result |
 |---|---|---|---|---|
+| 2023 Hyundai IONIQ 6 | Australia | `260820` | `260820` | Confirmed |
 | 2023 Hyundai IONIQ 6 | Australia | `260319` | `260820` | Confirmed |
 | 2023 Hyundai IONIQ 6 | Australia | `260319` | `260319` | Confirmed |
 | 2023 Hyundai IONIQ 6 | Europe | `260128` | `260128` | Confirmed |
@@ -58,7 +59,7 @@ SINON is designed to be compatible with Standard-class Gen5W (`S5W_L`) vehicles 
 
 The [Compatibility wiki page](https://gitlab.com/lu.cy/sinon/-/wikis/compatibility) is the maintained compatibility list and may contain newer reports than this README.
 
-Hyundai patched the current installation method in software version `260820`, released as part of the 2026 November/December infotainment update. The patch is not retroactive: a vulnerable earlier version is still able to install SINON while upgrading to a modified `260820` update. Once `260820` is running, however, the current method cannot be used to install or reinstall SINON. `260820` patches the entry point, not SINON itself.
+Hyundai patched the installation method that SINON 1.0.0 used in software version `260820`, preventing installation or reinstallation once the car was running `260820`. SINON 1.1.0 uses a revised installation method which adds support for `260820`.
 
 Do not assume compatibility just because the builder accepts an update. The builder is designed to apply the install to any valid update, but it does not (and cannot guarantee compatibility).
 

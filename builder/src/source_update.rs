@@ -10,7 +10,6 @@ use std::path::{Path, PathBuf};
 const MAIN_CONFIG: &str = "MAINCONFIG.json";
 const SYSTEM_PREFIX: &str = "S5W_SYSTEM_";
 const SYSTEM_SUFFIX: &str = ".zip";
-const PATCHED_FROM: u32 = 260820;
 
 pub(crate) struct SourceUpdate {
     pub(crate) root: PathBuf,
@@ -19,7 +18,6 @@ pub(crate) struct SourceUpdate {
     pub(crate) system_archive: PathBuf,
     pub(crate) software_version: String,
     pub(crate) files: Vec<PathBuf>,
-    build_date: u32,
 }
 
 impl SourceUpdate {
@@ -28,7 +26,7 @@ impl SourceUpdate {
         let manifest = find_unique(&files, "version manifest", is_manifest)?;
         let main_config = find_unique(&files, MAIN_CONFIG, is_main_config)?;
         let system_archive = find_unique(&files, "SYSTEM archive", is_system_archive)?;
-        let (software_version, build_date) = read_version(&manifest)?;
+        let software_version = read_version(&manifest)?;
 
         Ok(Self {
             root,
@@ -37,12 +35,7 @@ impl SourceUpdate {
             system_archive,
             software_version,
             files,
-            build_date,
         })
-    }
-
-    pub(crate) fn requires_compatibility_warning(&self) -> bool {
-        self.build_date >= PATCHED_FROM
     }
 }
 
@@ -98,7 +91,7 @@ fn is_system_archive(path: &Path) -> bool {
         .is_some_and(|name| name.starts_with(SYSTEM_PREFIX) && name.ends_with(SYSTEM_SUFFIX))
 }
 
-fn read_version(manifest: &Path) -> io::Result<(String, u32)> {
+fn read_version(manifest: &Path) -> io::Result<String> {
     let contents = fs::read_to_string(manifest)?;
     let header = contents
         .lines()
@@ -115,7 +108,8 @@ fn read_version(manifest: &Path) -> io::Result<(String, u32)> {
             )
         })?;
 
-    Ok((version.to_owned(), parse_build_date(version)?))
+    parse_build_date(version)?;
+    Ok(version.to_owned())
 }
 
 fn parse_build_date(version: &str) -> io::Result<u32> {
