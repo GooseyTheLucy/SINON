@@ -9,4 +9,6 @@ publish = false
 byteorder = "1"
 crc32fast = "1"
 binrw = "0.15"
+flate2 = "1"
+tar = "0.4"
 clap = { version = "4", features = ["derive"] }
