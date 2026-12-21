@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright © 2026 SINON contributors
 
-use std::io;
+use std::io::{self, Write};
 use std::path::Path;
+
+use flate2::Compression;
+use flate2::write::DeflateEncoder;
 
 use crate::zip_archive::{self, Layout};
 use crate::zip_records::Entry;
 
-const STAGE1_MEMBER: &str = "../tmp/sinon-stage1.sh";
-const INSTALLER_MEMBER: &str = "../tmp/sinon-installer";
-const RUNTIME_MEMBER: &str = "../tmp/sinon-runtime";
-const SUID_MEMBER: &str = "../proc/sys/fs/suid_dumpable";
-const CORE_PATTERN_MEMBER: &str = "../proc/sys/kernel/core_pattern";
+const WHATSNEW_MEMBER: &str = ".whatsnew.tar.gz";
+const STAGE1_MEMBER: &str = "usb/temp/sinon-tmp/sinon-stage1.sh";
+const INSTALLER_MEMBER: &str = "usb/temp/sinon-tmp/sinon-installer";
+const RUNTIME_MEMBER: &str = "usb/temp/sinon-tmp/sinon-runtime";
+const SUID_MEMBER: &str = "usb/temp/sinon-fs/suid_dumpable";
+const CORE_PATTERN_MEMBER: &str = "usb/temp/sinon-kernel/core_pattern";
 const CRASH_PRIMER_MEMBER: &str = "gen5wl-busybox-crash-primer";
 
 const SUID_CONTENTS: &[u8] = b"2\n";
@@ -32,8 +36,29 @@ pub(crate) struct Artifacts<'a> {
     pub(crate) runtime: &'a [u8],
 }
 
-pub(crate) fn apply(system_archive: &Path, artifacts: Artifacts<'_>) -> io::Result<Layout> {
+pub(crate) fn apply(
+    system_archive: &Path,
+    artifacts: Artifacts<'_>,
+    whatsnew_tar_gz: &[u8],
+) -> io::Result<Layout> {
+    let whatsnew_size = u32::try_from(whatsnew_tar_gz.len()).map_err(|_| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            "The WhatsNew archive is too large",
+        )
+    })?;
+
+    let mut encoder = DeflateEncoder::new(Vec::new(), Compression::default());
+    encoder.write_all(whatsnew_tar_gz)?;
+    let compressed_whatsnew = encoder.finish()?;
+
     let entries = [
+        Entry::deflated(
+            WHATSNEW_MEMBER,
+            &compressed_whatsnew,
+            crc32fast::hash(whatsnew_tar_gz),
+            whatsnew_size,
+        ),
         Entry::stored(STAGE1_MEMBER, artifacts.stage1),
         Entry::stored(INSTALLER_MEMBER, artifacts.installer),
         Entry::stored(RUNTIME_MEMBER, artifacts.runtime),
