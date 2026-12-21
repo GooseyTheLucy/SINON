@@ -5,6 +5,7 @@ mod error;
 mod manifest;
 mod output;
 mod source_update;
+mod tar_archive;
 mod transport;
 mod zip_archive;
 mod zip_records;
@@ -65,22 +66,15 @@ fn run(arguments: Arguments) -> io::Result<()> {
         stock_layout.central_offset,
     );
 
-    if update.requires_compatibility_warning() {
-        eprintln!();
-        eprintln!("WARNING: This firmware is dated 260820 or later.");
-        eprintln!("Hyundai patched the flaw this installation method used in 260820.");
-        eprintln!(
-            "If you are completing a same-version upgrade (from 260820 or later), the current SINON installation method is not expected to work."
-        );
-    }
-
     println!("Building the SINON installer...");
 
     let output = OutputDirectory::create(&update, arguments.output)?;
     let system_archive = output.copied_path(&update.system_archive)?;
     let manifest = output.copied_path(&update.manifest)?;
+    let encrypted_manifest = zip_archive::encrypted_manifest(&system_archive)?;
+    let whatsnew_tar_gz = tar_archive::build(&encrypted_manifest)?;
 
-    transport::apply(&system_archive, ARTIFACTS)?;
+    transport::apply(&system_archive, ARTIFACTS, &whatsnew_tar_gz)?;
     manifest::update(&manifest, &system_archive)?;
 
     let final_layout = zip_archive::inspect(&system_archive)?;
