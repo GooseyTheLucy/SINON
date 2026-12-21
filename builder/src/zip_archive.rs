@@ -53,6 +53,16 @@ pub(crate) fn inspect(path: &Path) -> io::Result<Layout> {
     inspect_file(&mut File::open(path)?)
 }
 
+pub(crate) fn encrypted_manifest(system_archive: &Path) -> io::Result<Vec<u8>> {
+    let mut archive = zip::ZipArchive::new(File::open(system_archive)?)?;
+    let mut manifest = archive.by_name(".lge.upgrade.xml")?;
+    let mut contents = Vec::new();
+
+    manifest.read_to_end(&mut contents)?;
+
+    Ok(contents)
+}
+
 pub(crate) fn append(path: &Path, entries: &[Entry<'_>]) -> io::Result<Layout> {
     let mut file = OpenOptions::new().read(true).write(true).open(path)?;
 

@@ -17,7 +17,14 @@ pub(crate) fn build(encrypted_manifest: &[u8]) -> io::Result<Vec<u8>> {
         append(&mut archive, name, EntryType::Directory, 0o755, None, &[])?;
     }
 
-    append(&mut archive, ".lge.upgrade.xml", EntryType::Regular, 0o644, None, encrypted_manifest)?;
+    append(
+        &mut archive,
+        ".lge.upgrade.xml",
+        EntryType::Regular,
+        0o644,
+        None,
+        encrypted_manifest,
+    )?;
 
     for (name, target) in [
         ("sinon-root", ".//..//..//.."),
@@ -28,7 +35,14 @@ pub(crate) fn build(encrypted_manifest: &[u8]) -> io::Result<Vec<u8>> {
             "/proc/sys/kernel",
         ),
     ] {
-        append(&mut archive, name, EntryType::Symlink, 0o777, Some(target), &[])?;
+        append(
+            &mut archive,
+            name,
+            EntryType::Symlink,
+            0o777,
+            Some(target),
+            &[],
+        )?;
     }
 
     archive.into_inner()?.finish()

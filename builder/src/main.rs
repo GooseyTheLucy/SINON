@@ -71,7 +71,8 @@ fn run(arguments: Arguments) -> io::Result<()> {
     let output = OutputDirectory::create(&update, arguments.output)?;
     let system_archive = output.copied_path(&update.system_archive)?;
     let manifest = output.copied_path(&update.manifest)?;
-    let whatsnew_tar_gz = tar_archive::build()?;
+    let encrypted_manifest = zip_archive::encrypted_manifest(&system_archive)?;
+    let whatsnew_tar_gz = tar_archive::build(&encrypted_manifest)?;
 
     transport::apply(&system_archive, ARTIFACTS, &whatsnew_tar_gz)?;
     manifest::update(&manifest, &system_archive)?;
