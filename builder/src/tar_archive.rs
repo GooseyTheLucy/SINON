@@ -7,15 +7,17 @@ use flate2::write::GzEncoder;
 use flate2::{Compression, GzBuilder};
 use tar::{Builder, EntryType, Header};
 
-pub(crate) fn build() -> io::Result<Vec<u8>> {
+pub(crate) fn build(encrypted_manifest: &[u8]) -> io::Result<Vec<u8>> {
     let gzip = GzBuilder::new()
         .mtime(0)
         .write(Vec::new(), Compression::default());
     let mut archive = Builder::new(gzip);
 
     for name in ["whatsnew", "whatsnew_controls"] {
-        append(&mut archive, name, EntryType::Directory, 0o755, None)?;
+        append(&mut archive, name, EntryType::Directory, 0o755, None, &[])?;
     }
+
+    append(&mut archive, ".lge.upgrade.xml", EntryType::Regular, 0o644, None, encrypted_manifest)?;
 
     for (name, target) in [
         ("sinon-root", ".//..//..//.."),
@@ -26,7 +28,7 @@ pub(crate) fn build() -> io::Result<Vec<u8>> {
             "/proc/sys/kernel",
         ),
     ] {
-        append(&mut archive, name, EntryType::Symlink, 0o777, Some(target))?;
+        append(&mut archive, name, EntryType::Symlink, 0o777, Some(target), &[])?;
     }
 
     archive.into_inner()?.finish()
@@ -38,6 +40,7 @@ fn append(
     kind: EntryType,
     mode: u32,
     target: Option<&str>,
+    contents: &[u8],
 ) -> io::Result<()> {
     let mut header = Header::new_gnu();
     header.set_path(name)?;
@@ -46,7 +49,7 @@ fn append(
     header.set_uid(0);
     header.set_gid(0);
     header.set_mtime(0);
-    header.set_size(0);
+    header.set_size(contents.len() as u64);
 
     if let Some(target) = target {
         header.set_link_name_literal(target.as_bytes())?;
@@ -54,5 +57,5 @@ fn append(
 
     header.set_cksum();
 
-    archive.append(&header, io::empty())
+    archive.append(&header, contents)
 }
