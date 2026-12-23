@@ -48,13 +48,16 @@ SINON is designed to be compatible with Standard-class Gen5W (`S5W_L`) vehicles 
 
 ### Compatibility status
 
-| Vehicle | Market | Installed software | Update software | Result |
+| Vehicle | Market | Pre-install software | Update software | Result |
 |---|---|---|---|---|
 | 2023 Hyundai IONIQ 6 | Australia | `260820` | `260820` | Confirmed |
 | 2023 Hyundai IONIQ 6 | Australia | `260319` | `260820` | Confirmed |
 | 2023 Hyundai IONIQ 6 | Australia | `260319` | `260319` | Confirmed |
 | 2023 Hyundai IONIQ 6 | Europe | `260128` | `260128` | Confirmed |
+| 2023 Hyundai IONIQ 6 | Europe | `260820` | `260820` | Confirmed |
 | 2024 Hyundai INSTER | Europe | `260128` | `260128` | Confirmed |
+| Hyundai INSTER | Europe | Not reported | `260820` | Confirmed |
+| 2024 Hyundai i30 Sedan N | Australia | `260820` | `260820` | Confirmed |
 | 2025 Kia Ceed PD | Europe | `260128` | `260128` | Confirmed |
 
 The [Compatibility wiki page](https://gitlab.com/lu.cy/sinon/-/wikis/compatibility) is the maintained compatibility list and may contain newer reports than this README.
