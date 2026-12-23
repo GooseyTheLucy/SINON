@@ -56,12 +56,20 @@ fn sync_fs() -> io::Result<()> {
 fn reboot() -> Result<()> {
     zbus::block_on(async {
         let connection = zbus::Connection::system().await?;
-        let proxy = zbus::Proxy::new(&connection, "com.lge.car.micom", "/Ihu", "com.lge.car.micom.ihu").await?;
+        let proxy = zbus::Proxy::new(
+            &connection,
+            "com.lge.car.micom",
+            "/Ihu",
+            "com.lge.car.micom.ihu",
+        )
+        .await?;
 
         let payload = vec![0_u8, 0_u8];
 
-        proxy.call_method("SetHWPeripheralReset", &(payload)).await?;
-    
-    Ok(())
+        proxy
+            .call_method("SetHWPeripheralReset", &(payload))
+            .await?;
+
+        Ok(())
     })
 }

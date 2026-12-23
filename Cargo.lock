@@ -554,7 +554,7 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 
 [[package]]
 name = "sinon-builder"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "binrw",
  "byteorder",
@@ -567,21 +567,21 @@ dependencies = [
 
 [[package]]
 name = "sinon-installer"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "procfs",
 ]
 
 [[package]]
 name = "sinon-runtime"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "nix",
 ]
 
 [[package]]
 name = "sinon-uninstaller"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "futures-lite",
  "procfs",
