@@ -19,7 +19,8 @@ const RESPONSE_PATH: &str = "/com/lge/hkmc/avn/appfunc/appInterface";
 const INTERFACE: &str = "com.lge.hkmc.avn.appfunc.appInterface";
 
 const APP_ID: i32 = 250;
-const POPUP_ID: i32 = 1028;
+const CONFIRMATION_POPUP_ID: i32 = 900;
+const SPINNER_POPUP_ID: i32 = 901;
 const POPUP_TIMEOUT_MS: i32 = 60_000;
 const RESPONSE_TIMEOUT: Duration = Duration::from_secs(65);
 
@@ -39,6 +40,7 @@ const LOADING_TITLE: &str = "Uninstalling SINON";
 const LOADING_MESSAGE: &str = "Please wait while SINON is removed.";
 
 struct Popup<'a> {
+    popup_id: i32,
     action: i32,
     popup_type: i32,
     timeout_ms: i32,
@@ -84,10 +86,11 @@ async fn send_popup(connection: &zbus::Connection, popup: &Popup<'_>) -> Result<
     Ok(())
 }
 
-pub(crate) fn show_progress() -> Result<()> {
+pub(crate) fn show_progress() -> Result<zbus::Connection> {
     zbus::block_on(async {
         let connection = connect().await?;
         let popup = Popup {
+            popup_id: SPINNER_POPUP_ID,
             action: ACTION_REACTIVATE,
             popup_type: TYPE_LOADING,
             timeout_ms: POPUP_TIMEOUT_MS,
@@ -96,12 +99,15 @@ pub(crate) fn show_progress() -> Result<()> {
             buttons: [BUTTON_NONE; 3],
         };
 
-        send_popup(&connection, &popup).await
+        send_popup(&connection, &popup).await?;
+
+        Ok(connection)
     })
 }
 
 async fn request_and_wait() -> Result<bool> {
     let popup = Popup {
+        popup_id: CONFIRMATION_POPUP_ID,
         action: ACTION_REACTIVATE,
         popup_type: TYPE_TWO_BUTTON,
         timeout_ms: POPUP_TIMEOUT_MS,
@@ -122,7 +128,7 @@ async fn request_and_wait() -> Result<bool> {
         let (app_id, popup_id, result, button): (i32, i32, i32, i32) =
             response.body().deserialize()?;
 
-        if app_id == APP_ID && popup_id == POPUP_ID {
+        if app_id == APP_ID && popup_id == CONFIRMATION_POPUP_ID {
             return Ok(result == 2 && button == BUTTON_YES);
         }
     }
@@ -136,7 +142,7 @@ impl Popup<'_> {
             DISPLAY,
             self.action,
             self.popup_type,
-            POPUP_ID,
+            self.popup_id,
             self.timeout_ms,
             i32::try_from(self.title.len()).map_err(io::Error::other)?,
             i32::try_from(self.message.len()).map_err(io::Error::other)?,
